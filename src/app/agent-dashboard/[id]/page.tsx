@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Message, Ticket } from '@/types/models';
+import { Message, Ticket } from '@/types';
 
 export default function TicketChatPage() {
   const { id } = useParams();
