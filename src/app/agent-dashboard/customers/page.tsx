@@ -6,9 +6,12 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MessageCircle, Send } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 
 export default function CustomerChat() {
   const router = useRouter();
+  const { user } = useAuth();
+  const userId = user?.id;
   const [messages, setMessages] = useState<any[]>([]);
   const [input, setInput] = useState('');
   const [showConnect, setShowConnect] = useState(false);
@@ -21,15 +24,21 @@ export default function CustomerChat() {
     { label: '👨‍💼 Talk to Agent', value: 'talk_to_agent' },
   ];
 
-  // Load any existing chat from localStorage (optional)
+  // Load any existing chat from localStorage - USER SPECIFIC
   useEffect(() => {
-    const saved = localStorage.getItem('customer_chat');
+    if (!userId) return; // Wait for user to be loaded
+    
+    const storageKey = `customer_chat_${userId}`;
+    const saved = localStorage.getItem(storageKey);
     if (saved) setMessages(JSON.parse(saved));
-  }, []);
+  }, [userId]);
 
   const saveChat = (updated: any[]) => {
+    if (!userId) return; // Don't save if no user
+    
     setMessages(updated);
-    localStorage.setItem('customer_chat', JSON.stringify(updated));
+    const storageKey = `customer_chat_${userId}`;
+    localStorage.setItem(storageKey, JSON.stringify(updated));
   };
 
   // Send a text message (manual typing)
@@ -77,9 +86,11 @@ export default function CustomerChat() {
 
   // Save ticket + redirect to agent dashboard
   const handleConnectToAgent = () => {
+    if (!userId) return; // Don't proceed if no user
+    
     const ticket = {
-      userId: Date.now(),
-      username: 'Customer',
+      userId: userId, // Use actual user ID
+      username: user?.name || 'Customer',
       messages,
     };
 

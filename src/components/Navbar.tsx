@@ -1,10 +1,23 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  // Hide navbar on dashboard pages (they have their own headers)
+  const hideNavbarPaths = [
+    '/customer-dashboard',
+    '/customer-chat',
+    '/support-dashboard',
+    '/agent-dashboard',
+    '/login',
+  ];
+
+  const shouldHideNavbar = hideNavbarPaths.some(path => pathname?.startsWith(path));
 
   useEffect(() => {
     const saved = localStorage.getItem('theme');
@@ -21,8 +34,13 @@ export default function Navbar() {
     localStorage.setItem('theme', next);
   };
 
+  // Don't render navbar on dashboard pages
+  if (shouldHideNavbar) {
+    return null;
+  }
+
   return (
-    <nav className="flex items-center justify-between px-6 py-4 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg shadow-sm transition-colors">
+    <nav className="sticky top-0 z-50 flex items-center justify-between px-6 py-4 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg shadow-sm transition-colors">
       <Link href="/" className="text-xl font-semibold dark:text-white">
         KRUX Finance
       </Link>

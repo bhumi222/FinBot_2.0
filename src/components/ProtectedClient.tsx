@@ -15,7 +15,7 @@ export default function ProtectedClient({ children, role }: { children: ReactNod
     }
     if (role && user.role !== role) {
       // If wrong role, redirect to appropriate area
-      router.replace(user.role === 'agent' ? '/agent' : '/customer-chat');
+      router.replace(user.role === 'agent' ? '/support-dashboard' : '/customer-dashboard');
     }
   }, [user, router, role]);
 

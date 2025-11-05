@@ -4,10 +4,14 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast, Toaster } from "react-hot-toast";
 import { motion } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { mockUsers } from "@/data/mockUsers";
+import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login } = useAuth();
   const searchParams = useSearchParams();
 
   // Read ?role=agent or ?role=customer
@@ -35,34 +39,57 @@ export default function LoginPage() {
     );
 
     if (foundUser && password === "1234") {
-      toast.success(`Welcome ${foundUser.name}!`);
-      setLoading(true);
-      setTimeout(() => {
-        if (foundUser.role === "agent") {
-          router.push(`/agent-dashboard?id=${foundUser.id}`);
-        } else {
-          router.push(`/customer-chat?id=${foundUser.id}`);
-        }
-      }, 700);
+      // Use AuthContext login method - mockUsers.id matches DUMMY_USERS.identifier
+      // For customers: id is phone (e.g., '+919876543210')
+      // For agents: id is username (e.g., 'amit.kumar')
+      const loginSuccess = login(foundUser.id);
+      if (loginSuccess) {
+        toast.success(`Welcome ${foundUser.name}!`);
+        setLoading(true);
+        setTimeout(() => {
+          if (foundUser.role === "agent") {
+            router.push(`/support-dashboard`);
+          } else {
+            router.push(`/customer-dashboard`);
+          }
+        }, 700);
+      } else {
+        toast.error("Login failed");
+      }
     } else {
       toast.error("Invalid credentials");
     }
   };
 
   const handleCardClick = (user: any) => {
-    toast.success(`Logged in as ${user.name}`);
-    setTimeout(() => {
-      if (user.role === "agent") {
-        router.push(`/agent-dashboard?id=${user.id}`);
-      } else {
-        router.push(`/customer-chat?id=${user.id}`);
-      }
-    }, 700);
+    // Use AuthContext login method
+    const loginSuccess = login(user.id);
+    if (loginSuccess) {
+      toast.success(`Logged in as ${user.name}`);
+      setTimeout(() => {
+        if (user.role === "agent") {
+          router.push(`/support-dashboard`);
+        } else {
+          router.push(`/customer-dashboard`);
+        }
+      }, 700);
+    }
   };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300">
       <Toaster position="top-right" />
+
+      {/* Back Button */}
+      <div className="absolute top-4 left-4">
+        <Link
+          href="/"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition shadow-sm"
+        >
+          <ArrowLeft size={20} />
+          <span>Back</span>
+        </Link>
+      </div>
 
       <div className="bg-white dark:bg-gray-900 shadow-lg rounded-2xl p-8 w-full max-w-md text-center">
         <h2 className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mb-6">
