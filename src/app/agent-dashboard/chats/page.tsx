@@ -16,10 +16,10 @@ export default function ChatsPage() {
   }, []);
 
   // Save updates back to localStorage
-  const updateStorage = (updated) => {
-    setChats(updated);
-    localStorage.setItem("chat_sessions", JSON.stringify(updated));
-  };
+  const updateStorage = (updated: Ticket[]) => {
+  setChats(updated);
+  localStorage.setItem("chat_sessions", JSON.stringify(updated));
+};
 
   // Handle sending reply
   const handleSend = (e) => {
