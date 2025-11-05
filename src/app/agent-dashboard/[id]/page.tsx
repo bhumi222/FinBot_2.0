@@ -20,9 +20,9 @@ export default function TicketChatPage() {
         customerId: 'c1',
         customerName: 'Aarav Sharma',
         status: 'open',
-        createdAt: Date.now() - 1000 * 60 * 3,
+        createdAt: new Date(Date.now() - 1000 * 60 * 3).toISOString(),
         messages: [
-          { id: 'm1', senderId: 'c1', senderName: 'Aarav', text: 'Hi, I need help with my order.', timestamp: Date.now() - 1000 * 60 * 3 },
+          { id: 'm1', senderId: 'c1', senderName: 'Aarav', text: 'Hi, I need help with my order.', timestamp: new Date(Date.now() - 1000 * 60 * 3).toISOString() },
           { id: 'm2', senderId: 'a1', senderName: 'Agent Priya', text: 'Sure, can you share the order ID?', timestamp: Date.now() - 1000 * 60 * 2 },
         ],
       },
